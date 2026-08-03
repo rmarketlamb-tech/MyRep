@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Registro de Gastos</title>
+<style>
+  body {
+    font-family: -apple-system, Arial, sans-serif;
+    max-width: 400px;
+    margin: 60px auto;
+    padding: 20px;
+    background: #f5f5f7;
+  }
+  h1 { font-size: 20px; text-align: center; }
+  form {
+    background: white;
+    padding: 24px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  label { display: block; margin-top: 14px; font-size: 14px; color: #333; }
+  input, select {
+    width: 100%;
+    padding: 10px;
+    margin-top: 6px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 16px;
+    box-sizing: border-box;
+  }
+  button {
+    width: 100%;
+    margin-top: 20px;
+    padding: 12px;
+    background: #007aff;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  button:disabled { background: #999; }
+  #status { text-align: center; margin-top: 12px; font-size: 14px; color: green; }
+</style>
+</head>
+<body>
+
+<h1>💳 Registro de Gastos</h1>
+
+<form id="form">
+  <label>Monto (MXN)</label>
+  <input type="number" id="monto" step="0.01" required autofocus>
+
+  <label>Tarjeta</label>
+  <input type="text" id="tarjeta" placeholder="Ej. Plata, Revolut, etc." required>
+
+  <label>Motivo</label>
+  <input type="text" id="motivo" placeholder="Ej. Super, gasolina, restaurante" required>
+
+  <label>Nota (opcional)</label>
+  <input type="text" id="nota" placeholder="Detalle adicional">
+
+  <button type="submit" id="btn">Guardar</button>
+  <div id="status"></div>
+</form>
+
+<script>
+// 🔴 PEGA AQUÍ TU URL DE APPS SCRIPT (la que termina en /exec)
+const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbyhw8_0tlU_2HY4_ZiZ9M93J5ADDIq1gNDdNTQ6xZNK6ayUGthy32Y37tyoD2CWiUY/exec";
+
+// 🔴 Debe ser IDÉNTICA a la CLAVE_SECRETA que pusiste en el Apps Script
+const CLAVE_SECRETA = "gfCLrbB!Xu2Tx3b";
+
+const form = document.getElementById("form");
+const btn = document.getElementById("btn");
+const status = document.getElementById("status");
+
+form.addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const monto = document.getElementById("monto").value;
+  const tarjeta = document.getElementById("tarjeta").value;
+  const motivo = document.getElementById("motivo").value;
+  const nota = document.getElementById("nota").value;
+
+  if (!monto || !motivo) return;
+
+  btn.disabled = true;
+  btn.textContent = "Guardando...";
+  status.textContent = "";
+
+  try {
+    await fetch(URL_SCRIPT, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify({ monto, tarjeta, motivo, nota, clave: CLAVE_SECRETA })
+    });
+
+    status.textContent = "✅ Guardado";
+    document.getElementById("monto").value = "";
+    document.getElementById("motivo").value = "";
+    document.getElementById("nota").value = "";
+    document.getElementById("monto").focus();
+  } catch (err) {
+    status.textContent = "❌ Error, intenta de nuevo";
+    status.style.color = "red";
+  }
+
+  btn.disabled = false;
+  btn.textContent = "Guardar";
+});
+</script>
+
+</body>
+</html>
